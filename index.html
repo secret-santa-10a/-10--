@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таємний Санта — 10-А</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:#eaf4ee;
+    background:radial-gradient(circle at 20% 0%,#1b4332 0%,#0e2a1e 45%,#07130d 100%);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 16px;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .snow span{position:absolute;top:-40px;color:#cfe8ff;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+
+  .card{
+    position:relative;z-index:2;
+    width:100%;max-width:560px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:26px;
+    padding:30px 24px 26px;
+    box-shadow:0 26px 70px rgba(0,0,0,.55);
+    backdrop-filter:blur(10px);
+  }
+  h1{
+    margin:0 0 4px;
+    font-size:clamp(24px,6vw,34px);
+    text-align:center;
+    letter-spacing:.5px;
+    text-shadow:0 2px 14px rgba(230,57,70,.45);
+  }
+  .sub{margin:0 0 18px;text-align:center;color:#a9c9b8;font-size:15px}
+  .hint{
+    margin:0 0 18px;padding:12px 14px;
+    background:rgba(255,255,255,.05);
+    border-left:3px solid #2d9d6b;
+    border-radius:10px;
+    font-size:13.5px;line-height:1.5;color:#b9d6c7;
+  }
+  form{display:flex;flex-direction:column;gap:12px}
+  input[type=text]{
+    width:100%;
+    padding:16px 18px;
+    font-size:17px;
+    color:#fff;
+    background:rgba(0,0,0,.28);
+    border:2px solid rgba(255,255,255,.18);
+    border-radius:14px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input[type=text]::placeholder{color:#7f9c8d}
+  input[type=text]:focus{
+    border-color:#3ecf8e;
+    box-shadow:0 0 0 4px rgba(62,207,142,.15);
+  }
+  button{
+    font:inherit;cursor:pointer;border:none;border-radius:14px;
+    transition:transform .12s, box-shadow .2s, filter .2s;
+  }
+  button:active{transform:scale(.98)}
+  .main-btn{
+    padding:16px 18px;
+    font-size:16.5px;font-weight:700;
+    color:#fff;
+    background:linear-gradient(180deg,#e63946,#b5172a);
+    box-shadow:0 10px 24px rgba(230,57,70,.35);
+  }
+  .main-btn:hover{filter:brightness(1.08)}
+
+  .error{
+    margin-top:14px;padding:12px 14px;border-radius:12px;
+    background:rgba(230,57,70,.15);
+    border:1px solid rgba(230,57,70,.45);
+    color:#ffc9cf;font-size:14.5px;line-height:1.45;
+    display:none;
+  }
+  .error.show{display:block;animation:pop .25s ease}
+
+  .choices{margin-top:16px;display:none}
+  .choices.show{display:block}
+  .choices p{margin:0 0 10px;font-size:14px;color:#b9d6c7}
+  .choice-btn{
+    display:block;width:100%;margin-bottom:8px;
+    padding:13px 16px;text-align:left;
+    font-size:15px;color:#eaf4ee;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);
+  }
+  .choice-btn:hover{background:rgba(255,255,255,.16)}
+
+  .result{display:none;margin-top:18px}
+  .result.show{display:block}
+  .result-inner{
+    padding:22px 20px;
+    border-radius:18px;
+    text-align:center;
+    background:linear-gradient(160deg,rgba(45,157,107,.28),rgba(20,80,55,.35));
+    border:1px solid rgba(62,207,142,.45);
+    box-shadow:0 0 32px rgba(62,207,142,.15) inset;
+    animation:pop .35s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .result-inner .me{font-size:14px;color:#a9c9b8;margin-bottom:14px}
+  .result-inner .me b{color:#eaf4ee}
+  .gift-label{font-size:14px;color:#a9c9b8;margin-bottom:6px}
+  .gift-name{
+    font-size:clamp(19px,5.2vw,24px);
+    font-weight:800;
+    line-height:1.3;
+    color:#fff;
+    text-shadow:0 2px 16px rgba(62,207,142,.5);
+  }
+  .gift-emoji{font-size:34px;display:block;margin-bottom:6px}
+  .reset-btn{
+    margin-top:14px;padding:11px 16px;
+    font-size:14px;color:#cfe8dd;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);
+  }
+  .reset-btn:hover{background:rgba(255,255,255,.16)}
+
+  @keyframes pop{
+    from{opacity:0;transform:translateY(10px) scale(.97)}
+    to{opacity:1;transform:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .snow{display:none}
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <h1>🎅 Таємний Санта</h1>
+  <p class="sub">10-А клас · 26 учасників</p>
+
+  <p class="hint">
+    Введи своє <b>прізвище та ім'я</b> (можна й повне ПІБ — у будь-якому порядку)
+    і натисни кнопку. Сайт покаже, кому ти даруєш подарунок.
+  </p>
+
+  <form id="form" autocomplete="off">
+    <input id="nameInput" type="text" spellcheck="false" autocapitalize="words"
+           placeholder="Наприклад: Азацький Андрій">
+    <button class="main-btn" type="submit">Взяти участь у «Санті»</button>
+  </form>
+
+  <div id="error" class="error"></div>
+
+  <div id="choices" class="choices">
+    <p>Знайшли кілька схожих учасників — вибери себе:</p>
+    <div id="choicesList"></div>
+  </div>
+
+  <div id="result" class="result">
+    <div class="result-inner">
+      <div class="me">Ти: <b id="meName"></b></div>
+      <span class="gift-emoji">🎁</span>
+      <div class="gift-label">Ти даруєш подарунок:</div>
+      <div class="gift-name" id="giftName"></div>
+    </div>
+    <button class="reset-btn" id="resetBtn" type="button">Ввести інше ім'я</button>
+  </div>
+</main>
+
+<script>
+/* ================= ДАНІ: хто кому дарує ================= */
+const DATA = [
+  ["Азацький Андрій Олександрович",        "Молчанова Анна Олексіївна"],
+  ["Аршава Віолетта Костянтинівна",        "Шабанов Олексій Іванович"],
+  ["Бабіченко Глєб Ростиславович",         "Кливенок Маргарита Сергіївна"],
+  ["Барабаш Артем Євгенович",              "Сисоєв Матвій Геннадійович"],
+  ["Білоус Артем Євгенович",               "Семер'янова Ангеліна Олександрівна"],
+  ["Закутній Михайло Дмитрович",           "Федоренко Варвара Богданівна"],
+  ["Кливенок Маргарита Сергіївна",         "Субота Денис Миколайович"],
+  ["Кулішкін Максим Антонович",            "Азацький Андрій Олександрович"],
+  ["Макаренко Степан Федорович",           "Погорєлова Вєроніка Олександрівна"],
+  ["Малишева Поліна Сергіївна",            "Тюрне Тимофій Дмитрович"],
+  ["Молчанова Анна Олексіївна",            "Барабаш Артем Євгенович"],
+  ["Муковоз Михайло Сергійович",           "Шуба Єлизавета Олександрівна"],
+  ["Мясной Єгор Сергійович",               "Аршава Віолетта Костянтинівна"],
+  ["Нестеренко Арина Сергіївна",           "Білоус Артем Євгенович"],
+  ["Погорєлова Вєроніка Олександрівна",    "Муковоз Михайло Сергійович"],
+  ["Сагайдаков Кирило Володимирович",      "Нестеренко Арина Сергіївна"],
+  ["Семер'янова Ангеліна Олександрівна",   "Мясной Єгор Сергійович"],
+  ["Сердюк Марія Михайлівна",              "Макаренко Степан Федорович"],
+  ["Сисоєв Матвій Геннадійович",           "Малишева Поліна Сергіївна"],
+  ["Соболь Матвій Олександрович",          "Федоренко Анастасія Богданівна"],
+  ["Субота Денис Миколайович",             "Кулішкін Максим Антонович"],
+  ["Тюрне Тимофій Дмитрович",              "Соболь Матвій Олександрович"],
+  ["Федоренко Анастасія Богданівна",       "Закутній Михайло Дмитрович"],
+  ["Федоренко Варвара Богданівна",         "Сагайдаков Кирило Володимирович"],
+  ["Шабанов Олексій Іванович",             "Сердюк Марія Михайлівна"],
+  ["Шуба Єлизавета Олександрівна",         "Бабіченко Глєб Ростиславович"]
+];
+
+/* ================= НОРМАЛІЗАЦІЯ ================= */
+function norm(s){
+  return String(s).toLowerCase()
+    .replace(/[’'`ʼ´\u2019]/g, "")   // апостроф прибираємо
+    .replace(/ё/g, "е")
+    .replace(/[^а-яіїєґ]+/g, " ")      // усе, крім літер, → пробіл
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* «м'яка» форма: українські літери → російські, щоб ловити
+   написання на кшталт «Погорелова Вероника» / «Глеб» / «Егор» */
+function loose(n){
+  return n
+    .replace(/[ії]/g, "и")
+    .replace(/є/g, "е")
+    .replace(/ґ/g, "г")
+    .replace(/ии/g, "ее")
+    .replace(/[ьъ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* ================= ВАРІАНТИ ВВЕДЕННЯ ================= */
+function variantsOf(parts){
+  const [s, n, p] = parts; // прізвище, ім'я, по батькові
+  return [
+    `${s} ${n} ${p}`,
+    `${n} ${s} ${p}`,
+    `${n} ${p} ${s}`,
+    `${s} ${n}`,
+    `${n} ${s}`,
+    `${n} ${p}`,
+    `${s} ${p}`,
+    `${s}`,
+    `${n}`
+  ];
+}
+
+/* ================= ІНДЕКСИ ================= */
+const people = DATA.map(([full, gives]) => {
+  const parts = full.split(" ");
+  return { full, gives, parts };
+});
+
+const exactIdx = new Map();
+const looseIdx = new Map();
+
+function push(map, key, i){
+  if(!map.has(key)) map.set(key, new Set());
+  map.get(key).add(i);
+}
+
+people.forEach((p, i) => {
+  variantsOf(p.parts).forEach(v => {
+    const n = norm(v);
+    if(!n) return;
+    push(exactIdx, n, i);
+    push(looseIdx, loose(n), i);
+  });
+});
+
+/* ================= ЛЕВЕНШТЕЙН ================= */
+function lev(a, b){
+  const la = a.length, lb = b.length;
+  if(!la) return lb;
+  if(!lb) return la;
+  let prev = new Array(lb + 1);
+  for(let j = 0; j <= lb; j++) prev[j] = j;
+  for(let i = 1; i <= la; i++){
+    const cur = [i];
+    for(let j = 1; j <= lb; j++){
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + cost);
+    }
+    prev = cur;
+  }
+  return prev[lb];
+}
+
+/* ================= ПОШУК ================= */
+function findMatches(raw){
+  const n = norm(raw);
+  if(!n) return [];
+
+  // 1) точний збіг
+  if(exactIdx.has(n)) return [...exactIdx.get(n)];
+
+  // 2) «м'який» збіг (рос. літери / апостроф / ь)
+  const l = loose(n);
+  if(looseIdx.has(l)) return [...looseIdx.get(l)];
+
+  // 3) нечіткий пошук (дрібні друкарські помилки)
+  const max = l.length >= 10 ? 2 : l.length >= 5 ? 1 : 0;
+  if(!max) return [];
+
+  let best = Infinity;
+  const res = new Set();
+  for(const [key, ids] of looseIdx){
+    if(Math.abs(key.length - l.length) > max) continue;
+    const d = lev(l, key);
+    if(d < best){ best = d; res.clear(); ids.forEach(i => res.add(i)); }
+    else if(d === best){ ids.forEach(i => res.add(i)); }
+  }
+  return best <= max ? [...res] : [];
+}
+
+/* ================= UI ================= */
+const form       = document.getElementById('form');
+const input      = document.getElementById('nameInput');
+const errorBox   = document.getElementById('error');
+const choicesBox = document.getElementById('choices');
+const choicesList= document.getElementById('choicesList');
+const resultBox  = document.getElementById('result');
+const meName     = document.getElementById('meName');
+const giftName   = document.getElementById('giftName');
+const resetBtn   = document.getElementById('resetBtn');
+
+function clearAll(){
+  errorBox.classList.remove('show');
+  errorBox.textContent = '';
+  choicesBox.classList.remove('show');
+  choicesList.innerHTML = '';
+  resultBox.classList.remove('show');
+}
+
+function showError(msg){
+  errorBox.textContent = msg;
+  errorBox.classList.add('show');
+}
+
+function showResult(id){
+  const p = people[id];
+  meName.textContent   = p.full;
+  giftName.textContent = p.gives;
+  choicesBox.classList.remove('show');
+  resultBox.classList.add('show');
+  resultBox.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function showChoices(ids){
+  choicesList.innerHTML = '';
+  ids
+    .map(i => ({ i, full: people[i].full }))
+    .sort((a, b) => a.full.localeCompare(b.full, 'uk'))
+    .forEach(({ i, full }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = full;
+      btn.addEventListener('click', () => showResult(i));
+      choicesList.appendChild(btn);
+    });
+  choicesBox.classList.add('show');
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  clearAll();
+
+  const value = input.value.trim();
+  if(!value){
+    showError('Будь ласка, введи своє прізвище та ім\'я.');
+    return;
+  }
+
+  const ids = findMatches(value);
+
+  if(ids.length === 0){
+    showError('Не знайшли тебе у списку 😔 Перевір написання (наприклад: «Азацький Андрій») або звернись до старости класу.');
+    return;
+  }
+  if(ids.length === 1){
+    showResult(ids[0]);
+    return;
+  }
+  showChoices(ids);
+});
+
+resetBtn.addEventListener('click', () => {
+  clearAll();
+  input.value = '';
+  input.focus();
+});
+
+/* ================= СНІЖОК ================= */
+(function snow(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.createElement('div');
+  layer.className = 'snow';
+  document.body.appendChild(layer);
+  const flakes = ['❄','❅','❆','•'];
+  for(let i = 0; i < 26; i++){
+    const s = document.createElement('span');
+    s.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.fontSize = (9 + Math.random() * 14) + 'px';
+    s.style.opacity = (0.12 + Math.random() * 0.35).toFixed(2);
+    s.style.animationDuration = (7 + Math.random() * 9) + 's';
+    s.style.animationDelay = (-Math.random() * 12) + 's';
+    layer.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
